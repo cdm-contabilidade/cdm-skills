@@ -1,0 +1,4 @@
+interface:
+  display_name: "CDM Fullstack Starter"
+  short_description: "Ferramentas internas CDM: FastAPI + React/Vite no Design System CDM Ferramentas"
+  default_prompt: "Use $cdm-fullstack-starter para iniciar ou padronizar este projeto com FastAPI e React/Vite no Design System CDM Ferramentas (Nunito Sans, tokens semânticos, AppShell, Title Case pt-BR), com iniciar.bat e, quando solicitado, executável PyInstaller que sirva API em /api e o frontend buildado na mesma porta."
