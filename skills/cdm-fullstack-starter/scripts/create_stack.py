@@ -564,8 +564,11 @@ if not exist "%~dp0frontend\node_modules" (
   if errorlevel 1 ( echo Falha ao instalar as dependencias npm. Instale o Node.js 20+. & pause & exit /b 1 )
 )
 
-start "__NAME_ASCII__ - API (%API_PORT%)" /D "%~dp0backend" "%PYTHON%" -m uvicorn app:app --reload --host 127.0.0.1 --port %API_PORT%
-start "__NAME_ASCII__ - Web (%WEB_PORT%)" /D "%~dp0frontend" cmd.exe /k "npm run dev -- --host 127.0.0.1 --port %WEB_PORT% --strictPort"
+rem Janelas criadas fora da arvore deste .bat: com "start" elas fechavam junto quando o .bat terminava.
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\abrir_janela.ps1" -Parte api -ApiPort %API_PORT% -WebPort %WEB_PORT% -Titulo "__NAME_ASCII__"
+if errorlevel 1 ( echo Falha ao abrir a janela da API. & pause & exit /b 1 )
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\abrir_janela.ps1" -Parte web -ApiPort %API_PORT% -WebPort %WEB_PORT% -Titulo "__NAME_ASCII__"
+if errorlevel 1 ( echo Falha ao abrir a janela da tela. & pause & exit /b 1 )
 
 echo Aguardando a API e a tela responderem...
 powershell -NoProfile -Command "$end=(Get-Date).AddSeconds(60); $api=$false; do { try { Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:%API_PORT%/health' -TimeoutSec 2 | Out-Null; $api=$true; Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:%WEB_PORT%' -TimeoutSec 2 | Out-Null; Start-Process 'http://127.0.0.1:%WEB_PORT%'; exit 0 } catch { Start-Sleep -Milliseconds 700 } } while ((Get-Date) -lt $end); if ($api) { exit 2 } else { exit 1 }"
@@ -575,6 +578,29 @@ if errorlevel 1 ( echo A API nao respondeu na porta %API_PORT%. Veja a janela AP
 echo Aberto no navegador: http://127.0.0.1:%WEB_PORT%
 echo Para encerrar, feche as janelas API e Web.
 endlocal
+'''
+
+ABRIR_JANELA_PS1 = r'''# Abre a janela da API ou da tela pelo Windows (WMI), fora da arvore de processos do iniciar.bat.
+# Motivo: janelas abertas com "start" sao filhas do .bat; com duplo clique o .bat roda em "cmd /c"
+# e, ao terminar, o Windows fecha tudo o que ele abriu (API e tela caiam junto).
+param(
+    [Parameter(Mandatory)][ValidateSet("api", "web")][string]$Parte,
+    [Parameter(Mandatory)][int]$ApiPort,
+    [Parameter(Mandatory)][int]$WebPort,
+    [string]$Titulo = "Ferramenta CDM"
+)
+$ErrorActionPreference = "Stop"
+$raiz = Split-Path -Parent $PSScriptRoot
+if ($Parte -eq "api") {
+    $pasta = Join-Path $raiz "backend"
+    $python = Join-Path $pasta "venv\Scripts\python.exe"
+    $comando = "cmd.exe /k title $Titulo - API $ApiPort & `"$python`" -m uvicorn app:app --reload --host 127.0.0.1 --port $ApiPort"
+} else {
+    $pasta = Join-Path $raiz "frontend"
+    $comando = "cmd.exe /k title $Titulo - Web $WebPort & npm run dev -- --host 127.0.0.1 --port $WebPort --strictPort"
+}
+$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $comando; CurrentDirectory = $pasta }
+if ($r.ReturnValue -ne 0) { Write-Host "Windows recusou abrir a janela ($Parte): codigo $($r.ReturnValue)"; exit 1 }
 '''
 
 DESKTOP_ENTRY = '''"""Ponto de entrada do executável: API em /api e tela (frontend/dist) na raiz, na mesma porta; abre o navegador."""
@@ -765,6 +791,7 @@ def main() -> None:
     for relative, content in files.items():
         write_if_missing(root, relative, fill(content, values))
     write_if_missing(root, "iniciar.bat", fill(INICIAR_BAT, values), crlf=True)
+    write_if_missing(root, "scripts/abrir_janela.ps1", ABRIR_JANELA_PS1, crlf=True)
 
     copy_if_missing(root, TEMPLATES / "frontend" / "index.css", "frontend/src/index.css")
     copy_if_missing(root, BRAND / "favicon.svg", "frontend/public/favicon.svg")

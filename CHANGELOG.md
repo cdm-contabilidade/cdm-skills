@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.1 · 27/11/2026
+
+### cdm-fullstack-starter
+- **Correção:** no duplo clique, as janelas da API e da tela fechavam quando o `iniciar.bat` terminava (abertas com `start`, eram filhas do `.bat`, que roda em `cmd /c`). Agora o `iniciar.bat` abre as duas por `scripts\abrir_janela.ps1` (WMI `Win32_Process.Create`), fora da árvore do `.bat`. Conferido: servidores no ar 30 s depois de o `.bat` fechar.
+- Executável: `/docs` e `/openapi.json` fechados por padrão (`APP_ENV=production` no `desktop_entry.py`). Conferido: 404 no `.exe`.
+- `windows-packaging.md`: registra por que não usar `start` no `iniciar.bat`.
+
+### Instaladores
+- O caminho legado do Antigravity (`~/.gemini/antigravity/skills`) só é atualizado se já existir.
+
 ## 1.0.0 · 27/11/2026
 
 ### cdm-fullstack-starter

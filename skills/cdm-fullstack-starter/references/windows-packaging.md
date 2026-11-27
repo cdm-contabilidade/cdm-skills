@@ -22,7 +22,7 @@ Portas ficam em um lugar por lado: topo do `iniciar.bat`, `backend/.env` (`API_P
 3. Criar `backend\venv` se faltar (`py -3 -m venv`, com `python -m venv` de reserva), instalar `requirements.txt`; se o venv existe, testar os imports e instalar só se faltar algo.
 4. Avisar se `backend\.env` não existe (copiar do `.env.example`).
 5. `npm install` se `frontend\node_modules` faltar.
-6. Subir API e Vite em janelas separadas com títulos claros ("<App> - API (8020)", "<App> - Web (5180)"), API com `--host 127.0.0.1`, Vite com `--strictPort`.
+6. Subir API e Vite em janelas separadas com títulos claros ("<App> - API 8020", "<App> - Web 5180"), API com `--host 127.0.0.1`, Vite com `--strictPort`. **Não use `start`**: as janelas viram filhas do `.bat` e, no duplo clique (o `.bat` roda em `cmd /c`), fecham junto quando ele termina. Abra pelo `scripts\abrir_janela.ps1` (WMI `Win32_Process.Create`), que cria as janelas fora da árvore do `.bat`.
 7. Esperar a API **e** a tela responderem (PowerShell, até 60 s) e só então abrir o navegador; se falhar, dizer qual das duas e em qual janela olhar.
 8. Explicar como encerrar.
 
