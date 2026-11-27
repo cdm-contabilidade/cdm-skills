@@ -67,6 +67,8 @@ foreach ($a in $agentes) {
     foreach ($base in $destinos[$Scope][$a]) {
         if ($feitos.ContainsKey($base)) { continue }
         $feitos[$base] = $true
+        # Caminho legado do Antigravity: só atualiza se já existir (evita a skill aparecer duas vezes).
+        if ($base -like "*\.gemini\antigravity\skills" -and -not (Test-Path -LiteralPath $base)) { continue }
         New-Item -ItemType Directory -Force $base | Out-Null
         foreach ($s in $escolhidas) {
             $alvo = Join-Path $base $s.Name

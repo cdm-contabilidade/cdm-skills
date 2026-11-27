@@ -58,6 +58,8 @@ for a in "${AGENTS[@]}"; do
     [ -z "$base" ] && continue
     case "$DONE" in *" $base "*) continue ;; esac
     DONE="$DONE$base "
+    # Caminho legado do Antigravity: só atualiza se já existir (evita a skill aparecer duas vezes).
+    case "$base" in */.gemini/antigravity/skills) [ -d "$base" ] || continue ;; esac
     mkdir -p "$base"
     for dir in "$SRC"/*/; do
       name="$(basename "$dir")"

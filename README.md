@@ -47,7 +47,7 @@ Reinicie o agente depois de instalar. Rodar de novo **atualiza** (substitui só 
 |---|---|---|
 | Claude Code | `~/.claude/skills/` | `.claude/skills/` |
 | Codex | `~/.codex/skills/` | `.agents/skills/` |
-| Antigravity | `~/.gemini/config/skills/` (e o legado `~/.gemini/antigravity/skills/`) | `.agents/skills/` |
+| Antigravity | `~/.gemini/config/skills/` (e o legado `~/.gemini/antigravity/skills/`, só se já existir) | `.agents/skills/` |
 
 ### Instalação manual
 
